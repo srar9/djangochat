@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Nuevo grupo{% endblock %}
+{% block body %}
+<div class="page-wrapper">
+    <div class="page-header">
+        <a href="{% url 'home' %}" class="icon-btn" title="Volver">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </a>
+        <h1>Nuevo grupo</h1>
+        <div style="width: 32px;"></div>
+    </div>
+
+    <div class="page-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-section">
+                <label for="name">Nombre del grupo *</label>
+                <input type="text" id="name" name="name" required maxlength="100" placeholder="Ej: Familia, Trabajo, Amigos...">
+            </div>
+
+            <div class="form-section">
+                <label for="description">Descripción (opcional)</label>
+                <textarea id="description" name="description" maxlength="300" placeholder="Una breve descripción del grupo"></textarea>
+            </div>
+
+            <div class="form-section">
+                <label>Selecciona participantes *</label>
+                {% if users %}
+                    <div class="checkbox-grid">
+                        {% for u in users %}
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="participants" value="{{ u.id }}">
+                                <div class="avatar avatar-sm" style="background: {{ u.profile.avatar_color }}">{{ u.profile.initials }}</div>
+                                <div class="user-list-info">
+                                    <div class="user-list-name">
+                                        {% if u.get_full_name %}{{ u.get_full_name }}{% else %}{{ u.username }}{% endif %}
+                                    </div>
+                                    <div class="user-list-username">@{{ u.username }}</div>
+                                </div>
+                            </label>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-list">
+                        <p>No hay otros usuarios disponibles.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Crear grupo</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

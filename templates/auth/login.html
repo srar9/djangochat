@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Inicia sesión · Chat{% endblock %}
+{% block body %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <div class="auth-logo-mark">
+                <svg viewBox="0 0 24 24" fill="white">
+                    <path d="M12 2C6.48 2 2 6.16 2 11.27c0 2.85 1.45 5.4 3.71 7.06v3.06c0 .3.34.49.59.33l2.78-1.83c.94.21 1.92.32 2.92.32 5.52 0 10-4.16 10-9.27S17.52 2 12 2zm0 2c4.41 0 8 3.27 8 7.27s-3.59 7.27-8 7.27c-.92 0-1.81-.13-2.66-.39-.18-.06-.38-.03-.54.07l-1.79 1.18v-1.59c0-.21-.1-.4-.27-.53C3.85 14.97 3 13.18 3 11.27 3 7.27 7.59 4 12 4zm-2 5.5a1 1 0 100 2 1 1 0 000-2zm4 0a1 1 0 100 2 1 1 0 000-2z"/>
+                </svg>
+            </div>
+            <h1>Bienvenido de nuevo</h1>
+            <p>Inicia sesión para continuar chateando</p>
+        </div>
+
+        <div class="auth-messages">
+            {% if messages %}
+                {% for message in messages %}
+                <div class="message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.GET.next }}">
+            <div class="form-group">
+                <label for="username">Usuario</label>
+                <input type="text" id="username" name="username" autocomplete="username" autofocus required>
+            </div>
+            <div class="form-group">
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Iniciar sesión</button>
+        </form>
+
+        <div class="auth-footer">
+            ¿No tienes una cuenta? <a href="{% url 'register' %}">Regístrate</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

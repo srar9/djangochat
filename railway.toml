@@ -1,0 +1,8 @@
+[deploy]
+startCommand = "daphne -b 0.0.0.0 -p $PORT chatapp.asgi:application"
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3
+
+# Railway ejecutará este comando antes de arrancar la app
+healthcheckPath = "/"
+healthcheckTimeout = 30

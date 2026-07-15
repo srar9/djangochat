@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Info · {{ conversation.name }}{% endblock %}
+{% block body %}
+<div class="page-wrapper">
+    <div class="page-header">
+        <a href="{% url 'conversation' conversation.id %}" class="icon-btn" title="Volver">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </a>
+        <h1>Información del grupo</h1>
+        <div style="width: 32px;"></div>
+    </div>
+
+    <div class="page-body">
+        <div class="group-info-card">
+            <div class="group-info-header">
+                <div class="avatar avatar-xl avatar-group" style="margin: 0 auto;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <h2>{{ conversation.name }}</h2>
+                {% if conversation.description %}
+                    <p>{{ conversation.description }}</p>
+                {% else %}
+                    <p>Sin descripción</p>
+                {% endif %}
+            </div>
+
+            <div class="group-info-stats">
+                <div class="stat-item">
+                    <div class="stat-value">{{ conversation.participants.count }}</div>
+                    <div class="stat-label">Participantes</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ conversation.messages.count }}</div>
+                    <div class="stat-label">Mensajes</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ conversation.created_at|date:'d/m/y' }}</div>
+                    <div class="stat-label">Creado</div>
+                </div>
+            </div>
+
+            <!-- Rename form -->
+            <div class="form-section">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="rename">
+                    <label for="name">Nombre del grupo</label>
+                    <input type="text" id="name" name="name" value="{{ conversation.name }}" maxlength="100">
+                    <div style="height: 12px;"></div>
+                    <label for="description">Descripción</label>
+                    <textarea id="description" name="description" maxlength="300">{{ conversation.description }}</textarea>
+                    <div style="height: 16px;"></div>
+                    <button type="submit" class="btn btn-secondary" style="width: 100%;">Actualizar grupo</button>
+                </form>
+            </div>
+
+            <div style="height: 24px; border-top: 1px solid var(--border-color);"></div>
+
+            <!-- Participants -->
+            <div class="section-label" style="padding: 0;">Participantes</div>
+            <ul class="participants-list">
+                {% for p in conversation.participants.all %}
+                    <li class="participant-item">
+                        <div class="avatar" style="background: {{ p.profile.avatar_color }}">{{ p.profile.initials }}</div>
+                        <div class="participant-info">
+                            <div class="participant-name">
+                                {% if p.get_full_name %}{{ p.get_full_name }}{% else %}{{ p.username }}{% endif %}
+                            </div>
+                            <div class="participant-role">
+                                {% if p == conversation.created_by %}
+                                    <span class="role-admin">Admin</span> · 
+                                {% endif %}
+                                @{{ p.username }}
+                            </div>
+                        </div>
+                        {% if p != conversation.created_by and user == conversation.created_by %}
+                            <form method="post" style="display:inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="remove_participant">
+                                <input type="hidden" name="user_id" value="{{ p.id }}">
+                                <button type="submit" class="danger-btn">Eliminar</button>
+                            </form>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+
+            {% if all_users %}
+                <div style="height: 24px; border-top: 1px solid var(--border-color);"></div>
+                <div class="section-label" style="padding: 0;">Añadir participantes</div>
+                {% for u in all_users %}
+                    <div class="participant-item">
+                        <div class="avatar avatar-sm" style="background: {{ u.profile.avatar_color }}">{{ u.profile.initials }}</div>
+                        <div class="participant-info">
+                            <div class="participant-name">{% if u.get_full_name %}{{ u.get_full_name }}{% else %}{{ u.username }}{% endif %}</div>
+                            <div class="participant-role">@{{ u.username }}</div>
+                        </div>
+                        <form method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="add_participant">
+                            <input type="hidden" name="user_id" value="{{ u.id }}">
+                            <button type="submit" class="btn btn-secondary" style="font-size: 13px; padding: 6px 12px;">Añadir</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <div style="height: 24px; border-top: 1px solid var(--border-color);"></div>
+
+            <!-- Leave group -->
+            <form method="post" style="text-align: center;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="leave">
+                <button type="submit" class="btn danger-btn" style="padding: 12px 24px;">Salir del grupo</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

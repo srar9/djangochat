@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load chat_tags %}
+{% block title %}Chat{% endblock %}
+{% block body %}
+<div class="app-layout">
+
+    <!-- ============= Sidebar ============= -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-header-top">
+                <div class="sidebar-title">Chat</div>
+                <div class="header-actions">
+                    <a href="{% url 'new_chat' %}" class="icon-btn" title="Nuevo chat" aria-label="Nuevo chat">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 8v6M9 11h6"/></svg>
+                    </a>
+                    <a href="{% url 'new_group' %}" class="icon-btn" title="Nuevo grupo" aria-label="Nuevo grupo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </a>
+                    <a href="{% url 'profile' %}" class="icon-btn" title="Perfil" aria-label="Perfil">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </a>
+                    <a href="{% url 'logout' %}" class="icon-btn" title="Cerrar sesión" aria-label="Cerrar sesión" style="color: var(--red);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    </a>
+                </div>
+            </div>
+            <div class="search-box">
+                <span class="search-box-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                </span>
+                <input type="text" id="sidebar-search" placeholder="Buscar conversaciones">
+            </div>
+        </div>
+
+        <div class="conversation-list">
+            {% if conversations %}
+                {% for conv in conversations %}
+                    {% conv_display_name conv user as name %}
+                    <a href="{% url 'conversation' conv.id %}" class="conversation-item {% if active_conversation and active_conversation.id == conv.id %}active{% endif %}" data-name="{{ name }}">
+                        {% if conv.conversation_type == 'group' %}
+                            <div class="avatar avatar-group">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            </div>
+                        {% else %}
+                            {% conv_other_participant conv user as other %}
+                            <div class="avatar" style="background: {{ other.profile.avatar_color }}">{{ other.profile.initials }}</div>
+                        {% endif %}
+                        <div class="conversation-meta">
+                            <div class="conversation-name">
+                                <span class="name-text">{{ name }}</span>
+                                {% with last=conv.last_message %}
+                                    {% if last %}
+                                        <span class="conversation-time">{{ last.timestamp|date:'H:i' }}</span>
+                                    {% endif %}
+                                {% endwith %}
+                            </div>
+                            <div class="conversation-preview">
+                                <span class="preview-text">
+                                    {% with last=conv.last_message %}
+                                        {% if last %}
+                                            {% if last.sender_id == user.id %}Tú: {% endif %}{{ last.content|truncatechars:35 }}
+                                        {% else %}
+                                            <em style="color: var(--text-tertiary);">Sin mensajes todavía</em>
+                                        {% endif %}
+                                    {% endwith %}
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                {% endfor %}
+            {% else %}
+                <div class="empty-list">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <h3>Sin conversaciones</h3>
+                    <p>Inicia un nuevo chat con el botón superior derecho.</p>
+                </div>
+            {% endif %}
+        </div>
+    </aside>
+
+    <!-- ============= Chat panel ============= -->
+    <main class="chat-panel">
+        {% if active_conversation %}
+            <div id="chat-panel-active" data-conversation-id="{{ active_conversation.id }}" data-current-user-id="{{ user.id }}">
+                <div class="chat-header">
+                    {% conv_display_name active_conversation user as active_name %}
+                    {% if active_conversation.conversation_type == 'group' %}
+                        <div class="avatar avatar-group" style="width: 40px; height: 40px;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </div>
+                    {% else %}
+                        {% conv_other_participant active_conversation user as other %}
+                        <div class="avatar" style="width: 40px; height: 40px; background: {{ other.profile.avatar_color }}">{{ other.profile.initials }}</div>
+                    {% endif %}
+                    <div class="chat-header-info">
+                        <div class="chat-header-name">{{ active_name }}</div>
+                        <div class="chat-header-status" id="chat-header-status">
+                            {% if active_conversation.conversation_type == 'group' %}
+                                {{ active_conversation.participants.count }} participantes
+                            {% else %}
+                                {% conv_other_participant active_conversation user as other %}
+                                {% is_online other as online %}
+                                {% if online %}
+                                    <span class="online">En línea</span>
+                                {% else %}
+                                    Últ. vez {{ other.profile.last_seen|timesince }} atrás
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="header-actions">
+                        {% if active_conversation.conversation_type == 'group' %}
+                            <a href="{% url 'group_info' active_conversation.id %}" class="icon-btn" title="Info del grupo">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'home' %}" class="icon-btn" title="Volver">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="messages-container" id="messages-container">
+                    {% for msg in messages %}
+                        <div class="message-row {% if msg.sender_id == user.id %}outgoing{% else %}incoming{% endif %}"
+                             data-timestamp="{{ msg.timestamp|date:'c' }}"
+                             data-sender-id="{{ msg.sender_id }}">
+                            {% if msg.sender_id != user.id %}
+                                <div class="avatar" style="background: {{ msg.sender.profile.avatar_color }}">{{ msg.sender.profile.initials }}</div>
+                            {% endif %}
+                            <div class="message-bubble">{{ msg.content }}</div>
+                        </div>
+                    {% empty %}
+                        <div class="empty-list" style="margin: auto; padding: 40px 20px;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width: 56px; height: 56px;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            <h3>Sin mensajes todavía</h3>
+                            <p>Envía tu primer mensaje para empezar a chatear.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="typing-row hidden" id="typing-indicator" style="padding: 0 20px 4px;">
+                    <div class="typing-bubble">
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                    </div>
+                </div>
+
+                <form id="composer-form" class="composer">
+                    <div class="composer-input-wrap">
+                        <textarea id="composer-input" class="composer-input" placeholder="Escribe un mensaje..." rows="1"></textarea>
+                        <button type="submit" id="composer-send" class="composer-send" disabled title="Enviar">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        {% else %}
+            <div class="chat-empty">
+                <div class="chat-empty-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <h2>Selecciona una conversación</h2>
+                <p>Elige un chat existente o inicia uno nuevo desde la barra superior para empezar a conversar.</p>
+            </div>
+        {% endif %}
+    </main>
+</div>
+{% endblock %}

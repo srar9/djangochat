@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Nuevo chat{% endblock %}
+{% block body %}
+<div class="page-wrapper">
+    <div class="page-header">
+        <a href="{% url 'home' %}" class="icon-btn" title="Volver">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </a>
+        <h1>Nueva conversación</h1>
+        <a href="{% url 'new_group' %}" class="icon-btn" title="Crear grupo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </a>
+    </div>
+
+    <div class="page-body">
+        <div class="form-section">
+            <label for="user-search">Buscar usuario</label>
+            <div class="search-box">
+                <span class="search-box-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                </span>
+                <input type="text" id="user-search" placeholder="Escribe nombre o usuario..." value="{{ query }}" style="width: 100%; padding: 10px 12px 10px 36px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--bg-secondary);">
+            </div>
+        </div>
+
+        <div id="user-search-results">
+            <div class="section-label">Todos los usuarios</div>
+            {% if users %}
+                {% for u in users %}
+                    <a href="{% url 'start_private_chat' u.id %}" class="user-list-item">
+                        <div class="avatar" style="background: {{ u.profile.avatar_color }}">{{ u.profile.initials }}</div>
+                        <div class="user-list-info">
+                            <div class="user-list-name">
+                                {% if u.get_full_name %}{{ u.get_full_name }}{% else %}{{ u.username }}{% endif %}
+                            </div>
+                            <div class="user-list-username">@{{ u.username }}</div>
+                        </div>
+                        <div class="user-list-action">
+                            Mensaje
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </div>
+                    </a>
+                {% endfor %}
+            {% else %}
+                <div class="empty-list">
+                    <p>No se encontraron usuarios.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

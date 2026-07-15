@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Mi perfil{% endblock %}
+{% block body %}
+<div class="page-wrapper">
+    <div class="page-header">
+        <a href="{% url 'home' %}" class="icon-btn" title="Volver">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </a>
+        <h1>Mi perfil</h1>
+        <a href="{% url 'logout' %}" class="icon-btn" title="Cerrar sesión" style="color: var(--red);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </a>
+    </div>
+
+    <div class="page-body">
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="avatar avatar-xl" id="profile-avatar" style="background: {{ user.profile.avatar_color }}">{{ user.profile.initials }}</div>
+                <div class="profile-header-info">
+                    <h2>{% if user.get_full_name %}{{ user.get_full_name }}{% else %}{{ user.username }}{% endif %}</h2>
+                    <p>@{{ user.username }}</p>
+                    <p>{% if user.email %}{{ user.email }}{% endif %}</p>
+                </div>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="avatar_color" id="avatar-color-input" value="{{ user.profile.avatar_color }}">
+
+                <div class="form-section">
+                    <label>Color de avatar</label>
+                    <div class="color-picker">
+                        <div class="color-swatch {% if user.profile.avatar_color == '#007AFF' %}selected{% endif %}" data-color="#007AFF" style="background: #007AFF;"></div>
+                        <div class="color-swatch {% if user.profile.avatar_color == '#FF3B30' %}selected{% endif %}" data-color="#FF3B30" style="background: #FF3B30;"></div>
+                        <div class="color-swatch {% if user.profile.avatar_color == '#34C759' %}selected{% endif %}" data-color="#34C759" style="background: #34C759;"></div>
+                        <div class="color-swatch {% if user.profile.avatar_color == '#FF9500' %}selected{% endif %}" data-color="#FF9500" style="background: #FF9500;"></div>
+                        <div class="color-swatch {% if user.profile.avatar_color == '#AF52DE' %}selected{% endif %}" data-color="#AF52DE" style="background: #AF52DE;"></div>
+                        <div class="color-swatch {% if user.profile.avatar_color == '#5AC8FA' %}selected{% endif %}" data-color="#5AC8FA" style="background: #5AC8FA;"></div>
+                        <div class="color-swatch {% if user.profile.avatar_color == '#FFD60A' %}selected{% endif %}" data-color="#FFD60A" style="background: #FFD60A;"></div>
+                        <div class="color-swatch {% if user.profile.avatar_color == '#FF2D55' %}selected{% endif %}" data-color="#FF2D55" style="background: #FF2D55;"></div>
+                        <div class="color-swatch {% if user.profile.avatar_color == '#5856D6' %}selected{% endif %}" data-color="#5856D6" style="background: #5856D6;"></div>
+                        <div class="color-swatch {% if user.profile.avatar_color == '#00C7BE' %}selected{% endif %}" data-color="#00C7BE" style="background: #00C7BE;"></div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <label for="first_name">Nombre</label>
+                    <input type="text" id="first_name" name="first_name" value="{{ user.first_name }}">
+                </div>
+
+                <div class="form-section">
+                    <label for="last_name">Apellido</label>
+                    <input type="text" id="last_name" name="last_name" value="{{ user.last_name }}">
+                </div>
+
+                <div class="form-section">
+                    <label for="email">Correo</label>
+                    <input type="email" id="email" name="email" value="{{ user.email }}">
+                </div>
+
+                <div class="form-section">
+                    <label for="bio">Biografía</label>
+                    <textarea id="bio" name="bio" maxlength="200">{{ user.profile.bio }}</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Guardar cambios</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
